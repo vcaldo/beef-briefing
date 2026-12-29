@@ -113,16 +113,24 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Resolve our own username so we only answer commands addressed to this bot
+	me, err := b.GetMe(ctx)
+	if err != nil {
+		slog.Error("failed to get bot info", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("resolved bot identity", "username", me.Username)
+
 	// Register command handlers
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/update_photos", bot.MatchTypePrefix, photoUpdateHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/me", bot.MatchTypePrefix, meHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/criteria", bot.MatchTypePrefix, criteriaHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/technical", bot.MatchTypePrefix, technicalHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/deck", bot.MatchTypePrefix, deckHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/ranking", bot.MatchTypePrefix, rankingHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/match", bot.MatchTypePrefix, matchHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/join", bot.MatchTypePrefix, joinHandler.Handle)
-	b.RegisterHandler(bot.HandlerTypeMessageText, "/ranked", bot.MatchTypePrefix, rankedHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("update_photos", me.Username), photoUpdateHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("me", me.Username), meHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("criteria", me.Username), criteriaHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("technical", me.Username), technicalHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("deck", me.Username), deckHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("ranking", me.Username), rankingHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("match", me.Username), matchHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("join", me.Username), joinHandler.Handle)
+	b.RegisterHandlerMatchFunc(handlers.MatchCommand("ranked", me.Username), rankedHandler.Handle)
 
 	// Register callback query handler for inline buttons
 	b.RegisterHandler(bot.HandlerTypeCallbackQueryData, "", bot.MatchTypePrefix, callbackHandler.Handle)
